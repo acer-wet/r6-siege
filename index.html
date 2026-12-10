@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>TOM CLANCY'S SIEGE // WEB DEMAKE</title>
+<title>SIEGE // WEB DEMAKE</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
   body { overflow: hidden; background: #090d14; color: #f1f5f9; }
   #hud { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; }
-  .box { background: rgba(12, 17, 26, 0.88); border-left: 4px solid #3b82f6; padding: 8px 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
+  .box { background: rgba(12, 17, 26, 0.88); border-left: 4px solid #3b82f6; padding: 8px 16px; }
   .box.prep { border-color: #f59e0b; }
   .box.action { border-color: #ef4444; }
   .box.plant { border-color: #22c55e; }
-  .big { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
-  .sub { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+  .big { font-size: 20px; font-weight: 800; }
+  .sub { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
   #crosshair { position: fixed; top: 50%; left: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%); pointer-events: none; z-index: 10; }
-  .ch { position: absolute; background: rgba(255,255,255,0.9); }
+  .ch { position: absolute; background: #fff; }
   #chT { top: 0; left: 7px; width: 2px; height: 4px; }
   #chB { bottom: 0; left: 7px; width: 2px; height: 4px; }
   #chL { left: 0; top: 7px; width: 4px; height: 2px; }
@@ -25,15 +25,15 @@
   #hitmarker::after { left: 9px; top: 0; width: 2px; height: 20px; }
   #pingMarker { position: fixed; width: 18px; height: 18px; border: 2px solid #ef4444; transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; display: none; z-index: 9; }
   #menu { position: fixed; inset: 0; background: radial-gradient(circle at center, #162032 0%, #070a10 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; padding: 20px; text-align: center; }
-  #menu h1 { font-size: 40px; letter-spacing: 4px; margin-bottom: 6px; text-transform: uppercase; }
+  #menu h1 { font-size: 40px; letter-spacing: 4px; margin-bottom: 6px; }
   #menu p.tag { color: #64748b; margin-bottom: 24px; letter-spacing: 2px; font-size: 13px; }
   .ops { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; justify-content: center; }
-  .op-card { background: #111827; border: 2px solid #334155; padding: 16px; width: 210px; cursor: pointer; transition: 0.15s; text-align: left; }
-  .op-card:hover, .op-card.selected { border-color: #3b82f6; background: #1e293b; transform: translateY(-3px); }
+  .op-card { background: #111827; border: 2px solid #334155; padding: 16px; width: 210px; cursor: pointer; text-align: left; }
+  .op-card:hover, .op-card.selected { border-color: #3b82f6; background: #1e293b; }
   .op-card h3 { color: #f8fafc; font-size: 18px; margin-bottom: 4px; }
-  .op-card .role { color: #38bdf8; font-size: 11px; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; }
+  .op-card .role { color: #38bdf8; font-size: 11px; font-weight: bold; margin-bottom: 8px; }
   .op-card p { color: #94a3b8; font-size: 12px; line-height: 1.4; }
-  #deployBtn { background: #2563eb; color: #fff; border: none; padding: 14px 40px; font-size: 16px; font-weight: 800; letter-spacing: 2px; cursor: pointer; text-transform: uppercase; }
+  #deployBtn { background: #2563eb; color: #fff; border: none; padding: 14px 40px; font-size: 16px; font-weight: 800; letter-spacing: 2px; cursor: pointer; }
   #deployBtn:hover { background: #1d4ed8; }
   #barWrap { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); width: 280px; background: rgba(15,23,42,0.9); border: 2px solid #fff; padding: 3px; display: none; z-index: 15; text-align: center; }
   #barFill { height: 16px; width: 0%; background: #22c55e; }
@@ -41,7 +41,6 @@
   #flashOverlay { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 25; }
   #controls { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(12,17,26,0.85); padding: 6px 14px; font-size: 11px; color: #cbd5e1; border: 1px solid #334155; white-space: nowrap; }
 </style>
-<script src="https://cloudflare.com"></script>
 </head>
 <body>
 
@@ -73,24 +72,26 @@
   <div class="ops">
     <div class="op-card selected" data-op="SLEDGE">
       <h3>SLEDGE</h3>
-      <div class="role">Soft Breacher</div>
-      <p><b>Primary [G]:</b> Breaching Hammer (3) — smashes wooden walls.<br><b>Secondary [4]:</b> Frag Grenade (2).</p>
+      <div class="role">SOFT BREACHER</div>
+      <p><b>Primary (G):</b> Breaching Hammer (3) — smashes wooden walls.<br><b>Secondary (4):</b> Frag Grenade (2).</p>
     </div>
     <div class="op-card" data-op="ASH">
       <h3>ASH</h3>
-      <div class="role">Entry Fragger</div>
-      <p><b>Primary [G]:</b> M120 CREM Launcher (2) — breaches soft walls at range.<br><b>Secondary [4]:</b> Stun Flashbang (2).</p>
+      <div class="role">ENTRY FRAGGER</div>
+      <p><b>Primary (G):</b> M120 CREM Launcher (2) — breaches soft walls at range.<br><b>Secondary (4):</b> Stun Flashbang (2).</p>
     </div>
     <div class="op-card" data-op="THERMITE">
       <h3>THERMITE</h3>
-      <div class="role">Hard Breacher</div>
-      <p><b>Primary [G]:</b> Exothermic Charge (2) — melts reinforced steel walls.<br><b>Secondary [4]:</b> Smoke Grenade (2).</p>
+      <div class="role">HARD BREACHER</div>
+      <p><b>Primary (G):</b> Exothermic Charge (2) — melts reinforced steel walls.<br><b>Secondary (4):</b> Smoke Grenade (2).</p>
     </div>
   </div>
   <button id="deployBtn">DEPLOY TO OPERATION</button>
 </div>
 
-<script>
+<script type="module">
+import * as THREE from 'https://unpkg.com';
+
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let actx;
 function playSound(type) {
@@ -130,22 +131,23 @@ function playSound(type) {
   }
 }
 
-// 0=Floor, 1=Concrete, 2=Wooden Soft Wall, 3=Reinforced Steel Wall, 4=Bomb Site, 5=Kapkan Trap
 const TILE = 4;
-const BASE_MAP = [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-];
+const RAW_ROWS = new Array(
+  "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
+  "1,0,0,0,1,0,0,0,0,3,0,0,0,0,4,1",
+  "1,0,1,0,2,0,1,1,0,3,0,1,1,0,0,1",
+  "1,0,1,0,1,0,0,5,0,2,0,0,0,0,0,1",
+  "1,0,2,0,1,1,1,0,1,1,1,2,1,1,0,1",
+  "1,0,0,0,0,0,0,0,0,0,0,5,0,0,0,1",
+  "1,1,1,0,1,1,2,1,1,0,1,1,1,0,1,1",
+  "1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1",
+  "1,0,1,1,1,0,1,0,2,0,1,1,0,1,0,1",
+  "1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1",
+  "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
+);
+const BASE_MAP = RAW_ROWS.map(row => row.split(',').map(Number));
 
-let MAP = [];
+let MAP = new Array();
 let selectedOp = 'SLEDGE';
 document.querySelectorAll('.op-card').forEach(card => {
   card.addEventListener('click', () => {
@@ -169,12 +171,14 @@ const sun = new THREE.DirectionalLight(0xffedd5, 0.75);
 sun.position.set(25, 40, 20);
 scene.add(sun);
 
+const mapW = BASE_MAP.at(0).length * TILE;
+const mapH = BASE_MAP.length * TILE;
 const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(BASE_MAP[0].length * TILE, BASE_MAP.length * TILE),
+  new THREE.PlaneGeometry(mapW, mapH),
   new THREE.MeshLambertMaterial({ color: 0x1e293b })
 );
 floor.rotation.x = -Math.PI / 2;
-floor.position.set((BASE_MAP[0].length * TILE)/2 - 2, 0, (BASE_MAP.length * TILE)/2 - 2);
+floor.position.set(mapW / 2 - 2, 0, mapH / 2 - 2);
 scene.add(floor);
 
 const ceiling = new THREE.Mesh(floor.geometry, new THREE.MeshLambertMaterial({ color: 0x0f172a }));
@@ -191,6 +195,7 @@ rifleBody.position.set(0.28, -0.24, -0.45);
 weaponPivot.add(rifleBody);
 camera.add(weaponPivot);
 scene.add(camera);
+
 let wallMeshes = {}, trapMeshes = new Array(), smokes = new Array(), enemies = new Array(), bombMesh;
 let phase = 'PREP', timeLeft = 20, timerInterval, gameOver = false, locked = false;
 let yaw = 0, pitch = 0, lean = 0, targetLean = 0, isCrouching = false, isADS = false;
@@ -213,8 +218,9 @@ smokes = new Array();
 if (bombMesh) scene.remove(bombMesh);
 MAP = BASE_MAP.map(r => r.slice());
 for (let r = 0; r < MAP.length; r++) {
-for (let c = 0; c < MAP[0].length; c++) {
-const v = MAP[r][c];
+const rowArr = MAP.at(r);
+for (let c = 0; c < rowArr.length; c++) {
+const v = rowArr.at(c);
 if (v === 1 || v === 2 || v === 3) {
 const mesh = new THREE.Mesh(new THREE.BoxGeometry(TILE, 4, TILE), mats[v]);
 mesh.position.set(c * TILE, 2, r * TILE);
@@ -241,12 +247,12 @@ trapMeshes.push({ mesh: laser, r: r, c: c, active: true });
 function spawnDefenders() {
 enemies.forEach(e => scene.remove(e.mesh));
 enemies = new Array();
-const spots = [
+const spots = new Array(
 { x: 12TILE, z: 1TILE },
 { x: 14TILE, z: 3TILE },
 { x: 8TILE, z: 2TILE },
 { x: 11TILE, z: 7TILE }
-];
+);
 spots.forEach(s => {
 const g = new THREE.Group();
 const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.75, 10), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
@@ -256,7 +262,7 @@ head.position.y = 2.0;
 g.add(body, head);
 g.position.set(s.x, 0, s.z);
 scene.add(g);
-enemies.push({ mesh: g, hp: 100, cooldown: 0 });
+enemies.push({ mesh: g, head: head, hp: 100, cooldown: 0 });
 });
 }
 function startRound() {
@@ -277,7 +283,7 @@ drone = { x: 2TILE, z: 9TILE, y: 0.4, vy: 0, alive: true, speed: 7.8 };
 weaponPivot.visible = false;
 document.getElementById('phaseBox').className = 'box prep';
 document.getElementById('phaseSub').textContent = 'PREP PHASE // DRONE';
-document.getElementById('objSub').textContent = 'SCAN DEFENDERS [X] & FIND BOMB';
+document.getElementById('objSub').textContent = 'SCAN DEFENDERS (X) & FIND BOMB';
 document.getElementById('opNameHud').textContent = ${selectedOp} // TACTICAL;
 updateHUD();
 timerInterval = setInterval(() => {
@@ -302,7 +308,7 @@ timeLeft = 90;
 weaponPivot.visible = true;
 document.getElementById('phaseBox').className = 'box action';
 document.getElementById('phaseSub').textContent = 'ACTION PHASE // ATTACK';
-document.getElementById('objSub').textContent = 'ELIMINATE OPFOR OR PLANT [F]';
+document.getElementById('objSub').textContent = 'ELIMINATE OPFOR OR PLANT (F)';
 updateHUD();
 }
 function endMatch(win, msg) {
@@ -356,10 +362,17 @@ if (e.button === 0 && phase === 'ACTION') fireGun();
 });
 document.addEventListener('mouseup', e => { if (e.button === 2) isADS = false; });
 document.addEventListener('contextmenu', e => e.preventDefault());
+function getTile(r, c) {
+const row = MAP.at(r);
+if (!row) return 1;
+const val = row.at(c);
+return val === undefined ? 1 : val;
+}
 function isSolid(x, z) {
 const c = Math.round(x / TILE), r = Math.round(z / TILE);
-if (r < 0 || r >= MAP.length || c < 0 || c >= MAP[0].length) return true;
-return MAP[r][c] === 1 || MAP[r][c] === 2 || MAP[r][c] === 3;
+if (r < 0 || r >= MAP.length || c < 0 || c >= MAP.at(0).length) return true;
+const t = getTile(r, c);
+return t === 1 || t === 2 || t === 3;
 }
 function hasLOS(x1, z1, x2, z2) {
 const d = Math.hypot(x2 - x1, z2 - z1);
@@ -380,7 +393,8 @@ playSound('ping');
 });
 }
 function destroyWallAt(r, c) {
-MAP[r][c] = 0;
+const row = MAP.at(r);
+if (row) row.splice(c, 1, 0);
 scene.remove(wallMeshes[${r},${c}]);
 delete wallMeshes[${r},${c}];
 playSound('breach');
@@ -392,8 +406,8 @@ const dir = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0
 for (let d = 1; d <= maxRange; d += 0.5) {
 const tx = player.x + dir.x * d, tz = player.z + dir.z * d;
 const c = Math.round(tx / TILE), r = Math.round(tz / TILE);
-if (!MAP[r]) break;
-const tile = MAP[r][c];
+if (!MAP.at(r)) break;
+const tile = getTile(r, c);
 if (tile === 1) break;
 if (tile === 2 && (selectedOp === 'SLEDGE' || selectedOp === 'ASH' || selectedOp === 'THERMITE')) {
 destroyWallAt(r, c);
@@ -447,12 +461,12 @@ t.active = false; scene.remove(t.mesh); playSound('hit');
 }
 });
 const wallHits = ray.intersectObjects(Object.values(wallMeshes));
-const maxDist = wallHits.length > 0 ? wallHits[0].distance : 100;
+const maxDist = wallHits.length > 0 ? wallHits.at(0).distance : 100;
 enemies.forEach(en => {
 if (en.hp <= 0) return;
 const hits = ray.intersectObjects(en.mesh.children);
-if (hits.length > 0 && hits[0].distance < maxDist) {
-const headshot = hits[0].object === en.mesh.children[1];
+if (hits.length > 0 && hits.at(0).distance < maxDist) {
+const headshot = hits.at(0).object === en.head;
 en.hp -= headshot ? 100 : 38;
 playSound('hit');
 const hm = document.getElementById('hitmarker');
@@ -472,11 +486,11 @@ const actor = (phase === 'PREP' && drone.alive) ? drone : player;
 const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
 const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
 let mv = new THREE.Vector3();
-if (keys['KeyW']) mv.add(fwd);
-if (keys['KeyS']) mv.sub(fwd);
-if (keys['KeyD']) mv.add(right);
-if (keys['KeyA']) mv.sub(right);
-const speedMult = (phase === 'ACTION' && isCrouching) ? 0.55 : (keys['ShiftLeft'] && !isADS ? 1.35 : 1.0);
+if (keys.KeyW) mv.add(fwd);
+if (keys.KeyS) mv.sub(fwd);
+if (keys.KeyD) mv.add(right);
+if (keys.KeyA) mv.sub(right);
+const speedMult = (phase === 'ACTION' && isCrouching) ? 0.55 : (keys.ShiftLeft && !isADS ? 1.35 : 1.0);
 if (mv.length() > 0) {
 mv.normalize().multiplyScalar(actor.speed * speedMult * dt);
 if (!isSolid(actor.x + mv.x, actor.z)) actor.x += mv.x;
@@ -511,7 +525,7 @@ weaponPivot.position.z += (0 - weaponPivot.position.z) * 16 * dt;
 weaponPivot.position.x += ((isADS ? -0.28 : 0) - weaponPivot.position.x) * 16 * dt;
 if (phase === 'ACTION' && !defuserPlanted) {
 const dBomb = Math.hypot(player.x - bombMesh.position.x, player.z - bombMesh.position.z);
-if (dBomb < 2.6 && keys['KeyF']) {
+if (dBomb < 2.6 && keys.KeyF) {
 plantProgress += 24 * dt;
 document.getElementById('barWrap').style.display = 'block';
 document.getElementById('barFill').style.width = ${Math.min(100, plantProgress)}%;
@@ -568,6 +582,6 @@ camera.updateProjectionMatrix();
 renderer.setSize(window.innerWidth, window.innerHeight);
 });
 loop();
-</script>
+ </script>
 </body>
 </html>
