@@ -191,13 +191,13 @@ rifleBody.position.set(0.28, -0.24, -0.45);
 weaponPivot.add(rifleBody);
 camera.add(weaponPivot);
 scene.add(camera);
-let wallMeshes = {}, trapMeshes = [], smokes = [], enemies = [], bombMesh;
+let wallMeshes = {}, trapMeshes = new Array(), smokes = new Array(), enemies = new Array(), bombMesh;
 let phase = 'PREP', timeLeft = 20, timerInterval, gameOver = false, locked = false;
 let yaw = 0, pitch = 0, lean = 0, targetLean = 0, isCrouching = false, isADS = false;
 let keys = {}, plantProgress = 0, defuserPlanted = false, defuseTimer = 25;
 let pingWorldPos = null, pingTimer = 0;
 let player = { x: 2TILE, z: 9TILE, hp: 100, ammo: 30, gadget: 3, secGadget: 2, speed: 5.2 };
-let drone = { x: 2TILE, z: 9TILE, y: 0.4, vy: 0, alive: true, speed: 7.5 };
+let drone = { x: 2TILE, z: 9TILE, y: 0.4, vy: 0, alive: true, speed: 7.8 };
 const mats = {
 1: new THREE.MeshLambertMaterial({ color: 0x475569 }),
 2: new THREE.MeshLambertMaterial({ color: 0xb45309 }),
@@ -207,9 +207,11 @@ function buildMap() {
 Object.values(wallMeshes).forEach(m => scene.remove(m));
 trapMeshes.forEach(t => scene.remove(t.mesh));
 smokes.forEach(s => scene.remove(s));
-wallMeshes = {}; trapMeshes = []; smokes = [];
+wallMeshes = {};
+trapMeshes = new Array();
+smokes = new Array();
 if (bombMesh) scene.remove(bombMesh);
-MAP = BASE_MAP.map(r => [...r]);
+MAP = BASE_MAP.map(r => r.slice());
 for (let r = 0; r < MAP.length; r++) {
 for (let c = 0; c < MAP[0].length; c++) {
 const v = MAP[r][c];
@@ -231,14 +233,14 @@ scene.add(bombMesh);
 const laser = new THREE.Mesh(new THREE.BoxGeometry(TILE, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0xff0000 }));
 laser.position.set(c * TILE, 0.8, r * TILE);
 scene.add(laser);
-trapMeshes.push({ mesh: laser, r, c, active: true });
+trapMeshes.push({ mesh: laser, r: r, c: c, active: true });
 }
 }
 }
 }
 function spawnDefenders() {
 enemies.forEach(e => scene.remove(e.mesh));
-enemies = [];
+enemies = new Array();
 const spots = [
 { x: 12TILE, z: 1TILE },
 { x: 14TILE, z: 3TILE },
@@ -569,5 +571,3 @@ loop();
 </script>
 </body>
 </html>
-
-
