@@ -1,541 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>SIEGE // TACTICAL 3D</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
-  body { overflow: hidden; background: #090d14; color: #f1f5f9; }
-  canvas { display: block; width: 100vw; height: 100vh; }
-  #hud { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; }
-  .box { background: rgba(12, 17, 26, 0.88); border-left: 4px solid #3b82f6; padding: 8px 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-  .box.prep { border-color: #f59e0b; }
-  .box.action { border-color: #ef4444; }
-  .box.plant { border-color: #22c55e; }
-  .big { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
-  .sub { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-  #crosshair { position: fixed; top: 50%; left: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%); pointer-events: none; z-index: 10; }
-  .ch { position: absolute; background: #fff; }
-  #chT { top: 0; left: 7px; width: 2px; height: 4px; }
-  #chB { bottom: 0; left: 7px; width: 2px; height: 4px; }
-  #chL { left: 0; top: 7px; width: 4px; height: 2px; }
-  #chR { right: 0; top: 7px; width: 4px; height: 2px; }
-  #hitmarker { position: fixed; top: 50%; left: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; opacity: 0; transition: opacity 0.1s; z-index: 11; }
-  #hitmarker::before, #hitmarker::after { content: ''; position: absolute; background: #ef4444; }
-  #hitmarker::before { top: 9px; left: 0; width: 20px; height: 2px; }
-  #hitmarker::after { left: 9px; top: 0; width: 2px; height: 20px; }
-  #menu { position: fixed; inset: 0; background: radial-gradient(circle at center, #162032 0%, #070a10 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; padding: 20px; text-align: center; }
-  #menu h1 { font-size: 40px; letter-spacing: 4px; margin-bottom: 6px; }
-  #menu p.tag { color: #64748b; margin-bottom: 24px; letter-spacing: 2px; font-size: 13px; }
-  .ops { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; justify-content: center; }
-  .op-card { background: #111827; border: 2px solid #334155; padding: 16px; width: 210px; cursor: pointer; text-align: left; transition: 0.15s; }
-  .op-card:hover, .op-card.selected { border-color: #3b82f6; background: #1e293b; transform: translateY(-2px); }
-  .op-card h3 { color: #f8fafc; font-size: 18px; margin-bottom: 4px; }
-  .op-card .role { color: #38bdf8; font-size: 11px; font-weight: bold; margin-bottom: 8px; }
-  .op-card p { color: #94a3b8; font-size: 12px; line-height: 1.4; }
-  #deployBtn { background: #2563eb; color: #fff; border: none; padding: 14px 40px; font-size: 16px; font-weight: 800; letter-spacing: 2px; cursor: pointer; }
-  #deployBtn:hover { background: #1d4ed8; }
-  #barWrap { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); width: 280px; background: rgba(15,23,42,0.9); border: 2px solid #fff; padding: 3px; display: none; z-index: 15; text-align: center; }
-  #barFill { height: 16px; width: 0%; background: #22c55e; }
-  #barLabel { font-size: 11px; font-weight: bold; margin-top: 2px; }
-  #flashOverlay { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 25; }
-  #controls { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(12,17,26,0.85); padding: 6px 14px; font-size: 11px; color: #cbd5e1; border: 1px solid #334155; white-space: nowrap; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tactical Breach 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { overflow: hidden; background: #0a0c10; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0; }
+    canvas { display: block; }
+
+    /* MENU OVERLAY */
+    #menu {
+      position: fixed; inset: 0; background: rgba(10, 12, 16, 0.92);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 20; padding: 20px;
+    }
+    .panel {
+      background: #141821; border: 1px solid #2d3748; border-radius: 8px;
+      padding: 28px; width: 100%; max-width: 780px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    h1 { font-size: 28px; letter-spacing: 3px; text-transform: uppercase; color: #f8fafc; margin-bottom: 6px; }
+    .subtitle { color: #94a3b8; font-size: 13px; margin-bottom: 24px; letter-spacing: 1px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; margin-bottom: 8px; font-weight: 700; }
+
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .opt-btn {
+      flex: 1; min-width: 90px; padding: 10px 12px; background: #1e2430; border: 1px solid #334155;
+      color: #cbd5e1; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 13px;
+      transition: all 0.15s; text-align: center;
+    }
+    .opt-btn:hover { background: #273040; }
+    .opt-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .opt-btn.atk.active { background: #ea580c; border-color: #fb923c; }
+    .opt-btn.def.active { background: #0284c7; border-color: #38bdf8; }
+
+    #deploy-btn {
+      width: 100%; padding: 14px; background: #16a34a; border: none; border-radius: 4px;
+      color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; transition: background 0.15s;
+    }
+    #deploy-btn:hover { background: #15803d; }
+
+    /* IN-GAME HUD */
+    #hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 10; }
+    #crosshair {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 16px; height: 16px;
+    }
+    #crosshair::before, #crosshair::after {
+      content: ''; position: absolute; background: rgba(255, 255, 255, 0.85);
+    }
+    #crosshair::before { top: 7px; left: 0; width: 16px; height: 2px; }
+    #crosshair::after { top: 0; left: 7px; width: 2px; height: 16px; }
+    #crosshair.ads { width: 6px; height: 6px; }
+    #crosshair.ads::before { top: 2px; left: 0; width: 6px; height: 2px; background: #ef4444; }
+    #crosshair.ads::after { top: 0; left: 2px; width: 2px; height: 6px; background: #ef4444; }
+
+    .hud-top {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 24px; background: rgba(15, 23, 42, 0.8); padding: 8px 20px;
+      border-radius: 4px; border: 1px solid #334155; font-size: 14px; font-weight: 700;
+    }
+    .hud-bottom-left {
+      position: absolute; bottom: 24px; left: 24px; background: rgba(15, 23, 42, 0.8);
+      padding: 12px 18px; border-left: 4px solid #22c55e; border-radius: 4px;
+    }
+    .hud-bottom-right {
+      position: absolute; bottom: 24px; right: 24px; background: rgba(15, 23, 42, 0.8);
+      padding: 12px 18px; border-right: 4px solid #3b82f6; border-radius: 4px; text-align: right;
+    }
+    .big-num { font-size: 28px; font-weight: 800; line-height: 1; }
+    .label-sm { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+
+    #prompt {
+      position: absolute; top: 62%; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.75); padding: 6px 14px; border-radius: 4px;
+      font-size: 13px; font-weight: 600; color: #fbbf24; display: none;
+    }
+    #controls-bar {
+      position: absolute; top: 18px; left: 18px; font-size: 11px; color: #94a3b8;
+      background: rgba(15, 23, 42, 0.7); padding: 8px 12px; border-radius: 4px; line-height: 1.5;
+    }
+  </style>
 </head>
 <body>
 
-<canvas id="view"></canvas>
+  <!-- DEPLOYMENT MENU -->
+  <div id="menu">
+    <div class="panel">
+      <h1>Tactical Breach 3D</h1>
+      <div class="subtitle">MULTI-FLOOR CQB SIMULATION // 1F + 2F + STAIRS + HATCHES</div>
 
-<div id="hud">
-  <div class="box prep" id="phaseBox">
-    <div class="sub" id="phaseSub">PREP PHASE // DRONE</div>
-    <div class="big" id="timerText">0:20</div>
-  </div>
-  <div class="box" style="text-align:center; border-left:none; border-bottom:3px solid #ef4444;">
-    <div class="sub" id="objSub">OBJECTIVE: LOCATE BOMB</div>
-    <div class="big" id="opAlive">OPFOR: 4 REMAINING</div>
-  </div>
-  <div class="box" style="text-align:right; border-left:none; border-right:4px solid #3b82f6;">
-    <div class="sub" id="opNameHud">SLEDGE // L85A2</div>
-    <div class="big">HP <span id="hpText">100</span> | AMMO <span id="ammoText">30</span> | <span id="gadgetText">G:3 | 4:2</span></div>
-  </div>
-</div>
+      <div class="grid">
+        <div>
+          <div class="section-title">1. Select Side</div>
+          <div class="btn-group" id="side-group">
+            <div class="opt-btn atk active" data-val="attacker">ATTACKER</div>
+            <div class="opt-btn def" data-val="defender">DEFENDER</div>
+          </div>
+        </div>
 
-<div id="crosshair"><div class="ch" id="chT"></div><div class="ch" id="chB"></div><div class="ch" id="chL"></div><div class="ch" id="chR"></div></div>
-<div id="hitmarker"></div>
-<div id="flashOverlay"></div>
-<div id="barWrap"><div id="barFill"></div><div id="barLabel">PLANTING DEFUSER...</div></div>
-<div id="controls">WASD: Move | Q/E: Lean | C: Crouch | LMB: Fire | RMB: ADS | R: Reload | G: Primary Gadget | 4: Secondary | X: Drone Scan | F: Plant</div>
+        <div>
+          <div class="section-title">2. Select Operation Map</div>
+          <div class="btn-group" id="map-group">
+            <div class="opt-btn active" data-val="oregon">OREGON</div>
+            <div class="opt-btn" data-val="house">HOUSE</div>
+            <div class="opt-btn" data-val="clubhouse">CLUBHOUSE</div>
+          </div>
+        </div>
 
-<div id="menu">
-  <h1>SIEGE // TACTICAL</h1>
-  <p class="tag">SELECT ATTACKER OPERATOR & DEPLOY</p>
-  <div class="ops">
-    <div class="op-card selected" data-op="SLEDGE">
-      <h3>SLEDGE</h3>
-      <div class="role">SOFT BREACHER</div>
-      <p><b>Primary [G]:</b> Breaching Hammer (3) — smashes wooden walls.<br><b>Secondary [4]:</b> Frag Grenade (2).</p>
+        <div>
+          <div class="section-title">3. Primary Weapon</div>
+          <div class="btn-group" id="primary-group">
+            <div class="opt-btn active" data-val="R4-C">R4-C (AR)</div>
+            <div class="opt-btn" data-val="MP5">MP5 (SMG)</div>
+            <div class="opt-btn" data-val="M590A1">M590A1 (SG)</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">4. Secondary & Gadget</div>
+          <div class="btn-group" id="secondary-group">
+            <div class="opt-btn active" data-val="P226">P226 MK25</div>
+            <div class="opt-btn" data-val="SMG-11">SMG-11</div>
+          </div>
+        </div>
+      </div>
+
+      <button id="deploy-btn">DEPLOY TO OPERATION</button>
     </div>
-    <div class="op-card" data-op="ASH">
-      <h3>ASH</h3>
-      <div class="role">ENTRY FRAGGER</div>
-      <p><b>Primary [G]:</b> M120 CREM Launcher (2) — breaches soft walls at range.<br><b>Secondary [4]:</b> Stun Flashbang (2).</p>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud">
+    <div id="controls-bar">
+      <b>WASD</b> Move | <b>SPACE</b> Jump | <b>SHIFT</b> Sprint | <b>C</b> Crouch<br>
+      <b>LMB</b> Fire | <b>RMB</b> ADS | <b>1 / 2</b> Weapons | <b>R</b> Reload<br>
+      <b>F</b> Breach / Reinforce | <b>G</b> Gadget | <b>ESC</b> Menu
     </div>
-    <div class="op-card" data-op="THERMITE">
-      <h3>THERMITE</h3>
-      <div class="role">HARD BREACHER</div>
-      <p><b>Primary [G]:</b> Exothermic Charge (2) — melts reinforced steel walls.<br><b>Secondary [4]:</b> Smoke Grenade (2).</p>
+
+    <div class="hud-top">
+      <span id="hud-side" style="color:#fb923c">ATTACKER</span>
+      <span>|</span>
+      <span id="hud-map">OREGON</span>
+      <span>|</span>
+      <span id="hud-enemies">HOSTILES: 5</span>
+      <span>|</span>
+      <span id="hud-floor">FLOOR: 1F</span>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="prompt">[F] BREACH SURFACE</div>
+
+    <div class="hud-bottom-left">
+      <div class="label-sm">OPERATOR HP</div>
+      <div class="big-num" id="hud-hp">100</div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="label-sm" id="hud-weapon-name">R4-C</div>
+      <div class="big-num"><span id="hud-ammo">30</span> <span style="font-size:16px;color:#64748b">/ <span id="hud-reserve">150</span></span></div>
+      <div class="label-sm" id="hud-gadget" style="margin-top:4px;color:#fbbf24">GADGET: BREACH CHARGE (2)</div>
     </div>
   </div>
-  <button id="deployBtn">DEPLOY TO OPERATION</button>
-</div>
 
-<script>
-const canvas = document.getElementById('view');
-const ctx = canvas.getContext('2d');
-function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-window.addEventListener('resize', resize);
-resize();
-
-// --- AUDIO ---
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let actx;
-function playSound(type) {
-  if (!actx) actx = new AudioCtx();
-  const now = actx.currentTime;
-  const osc = actx.createOscillator();
-  const gain = actx.createGain();
-  osc.connect(gain); gain.connect(actx.destination);
-  if (type === 'shoot') {
-    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(180, now); osc.frequency.exponentialRampToValueAtTime(40, now + 0.08);
-    gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-    osc.start(now); osc.stop(now + 0.09);
-  } else if (type === 'breach') {
-    osc.type = 'square'; osc.frequency.setValueAtTime(95, now); osc.frequency.exponentialRampToValueAtTime(22, now + 0.45);
-    gain.gain.setValueAtTime(0.4, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-    osc.start(now); osc.stop(now + 0.46);
-  } else if (type === 'hit') {
-    osc.type = 'triangle'; osc.frequency.setValueAtTime(900, now);
-    gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-    osc.start(now); osc.stop(now + 0.06);
-  } else if (type === 'ping') {
-    osc.type = 'sine'; osc.frequency.setValueAtTime(1200, now); osc.frequency.setValueAtTime(1600, now + 0.06);
-    gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-    osc.start(now); osc.stop(now + 0.16);
-  }
-}
-
-// --- MAP: 0=Floor, 1=Concrete, 2=Wooden Soft Wall, 3=Reinforced Steel Wall, 4=Bomb Site, 5=Kapkan Laser ---
-const BASE_MAP = [
-  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-  [1,0,0,0,1,0,0,0,0,3,0,0,0,0,4,1],
-  [1,0,1,0,2,0,1,1,0,3,0,1,1,0,0,1],
-  [1,0,1,0,1,0,0,5,0,2,0,0,0,0,0,1],
-  [1,0,2,0,1,1,1,0,1,1,1,2,1,1,0,1],
-  [1,0,0,0,0,0,0,0,0,0,0,5,0,0,0,1],
-  [1,1,1,0,1,1,2,1,1,0,1,1,1,0,1,1],
-  [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
-  [1,0,1,1,1,0,1,0,2,0,1,1,0,1,0,1],
-  [1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1],
-  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-];
-let MAP = [];
-function getTile(r, c) {
-  if (r < 0 || r >= MAP.length || c < 0 || c >= MAP[0].length) return 1;
-  return MAP[r][c];
-}
-function setTile(r, c, val) {
-  if (r >= 0 && r < MAP.length && c >= 0 && c < MAP[0].length) MAP[r][c] = val;
-}
-
-let selectedOp = 'SLEDGE';
-document.querySelectorAll('.op-card').forEach(card => {
-  card.addEventListener('click', () => {
-    document.querySelectorAll('.op-card').forEach(c => c.classList.remove('selected'));
-    card.classList.add('selected');
-    selectedOp = card.dataset.op;
-  });
-});
-
-let phase = 'PREP', timeLeft = 20, timerInterval, gameOver = false, locked = false;
-let keys = {}, isADS = false, isCrouching = false, lean = 0, targetLean = 0;
-let plantProgress = 0, defuserPlanted = false, defuseTimer = 25, recoilKick = 0, pingTimer = 0, smokePos = null;
-let player = { x: 2.5, y: 9.5, ang: 0, hp: 100, ammo: 30, gadget: 3, sec: 2, speed: 3.2 };
-let drone = { x: 2.5, y: 9.5, ang: 0, alive: true, speed: 4.8 };
-let enemies = [];
-
-function startRound() {
-  clearInterval(timerInterval);
-  MAP = BASE_MAP.map(r => [...r]);
-  phase = 'PREP'; timeLeft = 20; gameOver = false; defuserPlanted = false; defuseTimer = 25;
-  plantProgress = 0; pingTimer = 0; smokePos = null; lean = 0; targetLean = 0; isCrouching = false;
-
-  const gCount = selectedOp === 'SLEDGE' ? 3 : 2;
-  player = { x: 2.5, y: 9.5, ang: 0, hp: 100, ammo: 30, gadget: gCount, sec: 2, speed: 3.2 };
-  drone = { x: 2.5, y: 9.5, ang: 0, alive: true, speed: 4.8 };
-
-  enemies = [
-    { x: 12.5, y: 1.5, hp: 100, cd: 0, spotted: false },
-    { x: 14.5, y: 3.5, hp: 100, cd: 0, spotted: false },
-    { x: 8.5, y: 2.5, hp: 100, cd: 0, spotted: false },
-    { x: 11.5, y: 7.5, hp: 100, cd: 0, spotted: false }
-  ];
-
-  document.getElementById('phaseBox').className = 'box prep';
-  document.getElementById('phaseSub').textContent = 'PREP PHASE // DRONE';
-  document.getElementById('objSub').textContent = 'SCAN DEFENDERS [X] & FIND BOMB';
-  document.getElementById('opNameHud').textContent = `${selectedOp} // TACTICAL`;
-  updateHUD();
-
-  timerInterval = setInterval(() => {
-    if (gameOver || !locked) return;
-    if (defuserPlanted) {
-      defuseTimer--;
-      document.getElementById('timerText').textContent = `0:${defuseTimer < 10 ? '0'+defuseTimer : defuseTimer}`;
-      if (defuseTimer <= 0) endMatch(true, 'DEFUSER COMPLETED — ATTACKERS WIN!');
-      return;
-    }
-    timeLeft--;
-    if (timeLeft <= 0) {
-      if (phase === 'PREP') beginAction();
-      else endMatch(false, 'TIME EXPIRED — DEFENDERS WIN');
-    }
-    updateHUD();
-  }, 1000);
-}
-
-function beginAction() {
-  phase = 'ACTION'; timeLeft = 90;
-  document.getElementById('phaseBox').className = 'box action';
-  document.getElementById('phaseSub').textContent = 'ACTION PHASE // ATTACK';
-  document.getElementById('objSub').textContent = 'ELIMINATE OPFOR OR PLANT [F]';
-  updateHUD();
-}
-
-function endMatch(win, msg) {
-  gameOver = true; clearInterval(timerInterval);
-  document.exitPointerLock();
-  document.getElementById('menu').style.display = 'flex';
-  document.querySelector('#menu h1').textContent = win ? 'ROUND VICTORY' : 'ROUND DEFEAT';
-  document.querySelector('#menu p.tag').textContent = msg;
-  document.getElementById('deployBtn').textContent = 'PLAY NEXT ROUND';
-}
-
-function updateHUD() {
-  const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-  if (!defuserPlanted) document.getElementById('timerText').textContent = `${m}:${s < 10 ? '0'+s : s}`;
-  document.getElementById('hpText').textContent = Math.max(0, player.hp);
-  document.getElementById('ammoText').textContent = player.ammo;
-  document.getElementById('gadgetText').textContent = `G:${player.gadget} | 4:${player.sec}`;
-  document.getElementById('opAlive').textContent = `OPFOR: ${enemies.filter(e => e.hp > 0).length} REMAINING`;
-}
-
-document.getElementById('deployBtn').addEventListener('click', () => {
-  startRound();
-  canvas.requestPointerLock();
-});
-document.addEventListener('pointerlockchange', () => {
-  locked = document.pointerLockElement === canvas;
-  if (locked) document.getElementById('menu').style.display = 'none';
-});
-document.addEventListener('mousemove', e => {
-  if (!locked) return;
-  const actor = (phase === 'PREP' && drone.alive) ? drone : player;
-  actor.ang += e.movementX * (isADS ? 0.0014 : 0.0024);
-});
-document.addEventListener('keydown', e => {
-  keys[e.code] = true;
-  if (!locked || gameOver) return;
-  if (e.code === 'KeyQ') targetLean = targetLean === -1 ? 0 : -1;
-  if (e.code === 'KeyE') targetLean = targetLean === 1 ? 0 : 1;
-  if (e.code === 'KeyC') isCrouching = !isCrouching;
-  if (e.code === 'KeyR' && phase === 'ACTION') { player.ammo = 30; updateHUD(); }
-  if (e.code === 'KeyX' && phase === 'PREP' && drone.alive) scanEnemies();
-  if (e.code === 'KeyG' && phase === 'ACTION') usePrimary();
-  if (e.code === 'Digit4' && phase === 'ACTION') useSecondary();
-});
-document.addEventListener('keyup', e => keys[e.code] = false);
-document.addEventListener('mousedown', e => {
-  if (!locked || gameOver) return;
-  if (e.button === 2) isADS = true;
-  if (e.button === 0 && phase === 'ACTION') fireWeapon();
-});
-document.addEventListener('mouseup', e => { if (e.button === 2) isADS = false; });
-document.addEventListener('contextmenu', e => e.preventDefault());
-
-function isSolid(x, y) {
-  const t = getTile(Math.floor(y), Math.floor(x));
-  return t === 1 || t === 2 || t === 3;
-}
-function hasLOS(x1, y1, x2, y2) {
-  const d = Math.hypot(x2 - x1, y2 - y1);
-  const steps = Math.ceil(d * 6);
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    if (isSolid(x1 + (x2 - x1)*t, y1 + (y2 - y1)*t)) return false;
-  }
-  return true;
-}
-
-function scanEnemies() {
-  enemies.forEach(en => {
-    if (en.hp > 0 && hasLOS(drone.x, drone.y, en.x, en.y)) {
-      en.spotted = true; pingTimer = 8; playSound('ping');
-    }
-  });
-}
-
-function usePrimary() {
-  if (player.gadget <= 0) return;
-  const maxD = selectedOp === 'ASH' ? 7.0 : 1.6;
-  const dx = Math.cos(player.ang), dy = Math.sin(player.ang);
-  for (let d = 0.4; d <= maxD; d += 0.2) {
-    const gx = Math.floor(player.x + dx * d), gy = Math.floor(player.y + dy * d);
-    const t = getTile(gy, gx);
-    if (t === 1) break;
-    if (t === 2) {
-      setTile(gy, gx, 0); player.gadget--; playSound('breach'); updateHUD(); return;
-    }
-    if (t === 3 && selectedOp === 'THERMITE') {
-      setTile(gy, gx, 0); player.gadget--; playSound('breach'); updateHUD(); return;
-    }
-  }
-}
-
-function useSecondary() {
-  if (player.sec <= 0) return;
-  player.sec--; updateHUD();
-  const tx = player.x + Math.cos(player.ang) * 2.5, ty = player.y + Math.sin(player.ang) * 2.5;
-  if (selectedOp === 'SLEDGE') {
-    playSound('breach');
-    enemies.forEach(en => { if (en.hp > 0 && Math.hypot(en.x - tx, en.y - ty) < 2.2) en.hp = 0; });
-    updateHUD();
-    if (enemies.every(e => e.hp <= 0)) endMatch(true, 'OPFOR ELIMINATED — ATTACKERS WIN!');
-  } else if (selectedOp === 'ASH') {
-    playSound('ping');
-    const fl = document.getElementById('flashOverlay');
-    fl.style.opacity = 0.65; setTimeout(() => fl.style.opacity = 0, 180);
-    enemies.forEach(en => { if (en.hp > 0 && Math.hypot(en.x - tx, en.y - ty) < 3.5) en.cd = 4.0; });
-  } else if (selectedOp === 'THERMITE') {
-    smokePos = { x: tx, y: ty, timer: 12 };
-  }
-}
-
-function fireWeapon() {
-  if (player.ammo <= 0) return;
-  player.ammo--; recoilKick = 14; updateHUD(); playSound('shoot');
-
-  const gx = Math.floor(player.x + Math.cos(player.ang) * 1.2);
-  const gy = Math.floor(player.y + Math.sin(player.ang) * 1.2);
-  if (getTile(gy, gx) === 5) { setTile(gy, gx, 0); playSound('hit'); }
-
-  let bestEnemy = null, bestDist = 999;
-  enemies.forEach(en => {
-    if (en.hp <= 0) return;
-    const dx = en.x - player.x, dy = en.y - player.y;
-    const dist = Math.hypot(dx, dy);
-    let diff = Math.atan2(dy, dx) - player.ang;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    while (diff < -Math.PI) diff += Math.PI * 2;
-    if (Math.abs(diff) < 0.08 && dist < bestDist && hasLOS(player.x, player.y, en.x, en.y)) {
-      bestDist = dist; bestEnemy = en;
-    }
-  });
-
-  if (bestEnemy) {
-    bestEnemy.hp -= isADS ? 100 : 45;
-    playSound('hit');
-    const hm = document.getElementById('hitmarker');
-    hm.style.opacity = 1; setTimeout(() => hm.style.opacity = 0, 120);
-    updateHUD();
-    if (enemies.every(e => e.hp <= 0)) endMatch(true, 'ALL DEFENDERS ELIMINATED — ATTACKERS WIN!');
-  }
-}
-
-let lastTime = performance.now();
-function loop(now) {
-  requestAnimationFrame(loop);
-  const dt = Math.min((now - lastTime) / 1000, 0.05);
-  lastTime = now;
-
-  if (locked && !gameOver) {
-    const actor = (phase === 'PREP' && drone.alive) ? drone : player;
-    const fwdX = Math.cos(actor.ang), fwdY = Math.sin(actor.ang);
-    const rightX = -fwdY, rightY = fwdX;
-    let mx = 0, my = 0;
-    if (keys.KeyW) { mx += fwdX; my += fwdY; }
-    if (keys.KeyS) { mx -= fwdX; my -= fwdY; }
-    if (keys.KeyD) { mx += rightX; my += rightY; }
-    if (keys.KeyA) { mx -= rightX; my -= rightY; }
-
-    const mult = (phase === 'ACTION' && isCrouching) ? 0.55 : (keys.ShiftLeft && !isADS ? 1.35 : 1.0);
-    const len = Math.hypot(mx, my);
-    if (len > 0) {
-      const stepX = (mx / len) * actor.speed * mult * dt;
-      const stepY = (my / len) * actor.speed * mult * dt;
-      if (!isSolid(actor.x + stepX, actor.y)) actor.x += stepX;
-      if (!isSolid(actor.x, actor.y + stepY)) actor.y += stepY;
-    }
-
-    if (phase === 'ACTION' && getTile(Math.floor(player.y), Math.floor(player.x)) === 5) {
-      setTile(Math.floor(player.y), Math.floor(player.x), 0);
-      playSound('breach'); player.hp -= 50; updateHUD();
-      if (player.hp <= 0) endMatch(false, 'KILLED BY KAPKAN EDD TRAP');
-    }
-
-    if (phase === 'ACTION' && !defuserPlanted) {
-      if (getTile(Math.floor(player.y), Math.floor(player.x)) === 4 && keys.KeyF) {
-        plantProgress += 25 * dt;
-        document.getElementById('barWrap').style.display = 'block';
-        document.getElementById('barFill').style.width = `${Math.min(100, plantProgress)}%`;
-        if (plantProgress >= 100) {
-          defuserPlanted = true;
-          document.getElementById('barWrap').style.display = 'none';
-          document.getElementById('phaseBox').className = 'box plant';
-          document.getElementById('phaseSub').textContent = 'DEFUSER PLANTED // DEFEND';
-          document.getElementById('objSub').textContent = 'PROTECT DEFUSER FOR 25s';
-          playSound('ping');
-        }
-      } else {
-        plantProgress = Math.max(0, plantProgress - 25 * dt);
-        if (plantProgress === 0) document.getElementById('barWrap').style.display = 'none';
-      }
-    }
-
-    if (pingTimer > 0) pingTimer -= dt;
-    if (smokePos) { smokePos.timer -= dt; if (smokePos.timer <= 0) smokePos = null; }
-    lean += (targetLean - lean) * 12 * dt;
-    recoilKick = Math.max(0, recoilKick - 80 * dt);
-
-    enemies.forEach(en => {
-      if (en.hp <= 0) return;
-      const tgt = (phase === 'PREP' && drone.alive) ? drone : player;
-      const dist = Math.hypot(tgt.x - en.x, tgt.y - en.y);
-      const inSmoke = smokePos && Math.hypot(tgt.x - smokePos.x, tgt.y - smokePos.y) < 1.8;
-      if (dist < 6.5 && !inSmoke && hasLOS(en.x, en.y, tgt.x, tgt.y)) {
-        en.cd -= dt;
-        if (en.cd <= 0) {
-          en.cd = 0.85; playSound('shoot');
-          if (phase === 'PREP' && drone.alive) {
-            drone.alive = false;
-            document.getElementById('objSub').textContent = 'DRONE DESTROYED — STAND BY';
-          } else if (phase === 'ACTION') {
-            player.hp -= 18; updateHUD();
-            if (player.hp <= 0) endMatch(false, 'OPERATOR KIA — DEFENDERS WIN');
-          }
-        }
-      }
-    });
-  }
-
-  render3D();
-}
-
-function render3D() {
-  const w = canvas.width, h = canvas.height;
-  const actor = (phase === 'PREP' && drone.alive) ? drone : player;
-  const fov = (isADS && phase === 'ACTION') ? 0.65 : 1.05;
-  const eyeOffset = (phase === 'PREP' && drone.alive) ? 110 : (isCrouching ? 55 : 0);
-  const horizon = h / 2 - eyeOffset;
-
-  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, horizon);
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, horizon, w, h - horizon);
-
-  const rays = Math.floor(w / 3);
-  const zBuffer = new Array(rays);
-  const camX = actor.x - Math.sin(actor.ang) * lean * 0.22;
-  const camY = actor.y + Math.cos(actor.ang) * lean * 0.22;
-
-  for (let i = 0; i < rays; i++) {
-    const rayAng = actor.ang - fov / 2 + (i / rays) * fov;
-    const sin = Math.sin(rayAng), cos = Math.cos(rayAng);
-    let dist = 0, hitType = 0, shade = 1;
-    while (dist < 18) {
-      dist += 0.04;
-      const rx = camX + cos * dist, ry = camY + sin * dist;
-      const t = getTile(Math.floor(ry), Math.floor(rx));
-      if (t === 1 || t === 2 || t === 3) {
-        hitType = t;
-        const fx = rx - Math.floor(rx), fy = ry - Math.floor(ry);
-        shade = (fx < 0.05 || fx > 0.95) ? 0.78 : 1.0;
-        break;
-      }
-    }
-    const corrDist = dist * Math.cos(rayAng - actor.ang);
-    zBuffer[i] = corrDist;
-    if (hitType > 0) {
-      const wallH = (h / corrDist) * 0.9;
-      const fog = Math.max(0.15, 1 - corrDist / 16);
-      if (hitType === 1) ctx.fillStyle = `rgb(${Math.floor(71*shade*fog)},${Math.floor(85*shade*fog)},${Math.floor(105*shade*fog)})`;
-      if (hitType === 2) ctx.fillStyle = `rgb(${Math.floor(180*shade*fog)},${Math.floor(83*shade*fog)},${Math.floor(9*shade*fog)})`;
-      if (hitType === 3) ctx.fillStyle = `rgb(${Math.floor(56*shade*fog)},${Math.floor(189*shade*fog)},${Math.floor(248*shade*fog)})`;
-      ctx.fillRect(i * 3, horizon - wallH / 2, 3, wallH);
-    }
-  }
-
-  const sprites = [];
-  for (let r = 0; r < MAP.length; r++) {
-    for (let c = 0; c < MAP[0].length; c++) {
-      const t = MAP[r][c];
-      if (t === 4 || t === 5) sprites.push({ x: c + 0.5, y: r + 0.5, type: t });
-    }
-  }
-  enemies.forEach(en => { if (en.hp > 0) sprites.push({ x: en.x, y: en.y, type: 'ENEMY', spotted: en.spotted }); });
-  sprites.sort((a, b) => Math.hypot(b.x - camX, b.y - camY) - Math.hypot(a.x - camX, a.y - camY));
-
-  sprites.forEach(sp => {
-    const dx = sp.x - camX, dy = sp.y - camY;
-    const dist = Math.hypot(dx, dy);
-    let ang = Math.atan2(dy, dx) - actor.ang;
-    while (ang > Math.PI) ang -= Math.PI * 2;
-    while (ang < -Math.PI) ang += Math.PI * 2;
-    if (Math.abs(ang) > fov) return;
-
-    const screenX = (0.5 + ang / fov) * w;
-    const rayIdx = Math.floor(screenX / 3);
-    const occluded = rayIdx >= 0 && rayIdx < zBuffer.length && zBuffer[rayIdx] < dist;
-    const size = (h / dist) * 0.65;
-
-    if (!occluded) {
-      if (sp.type === 4) {
-        ctx.fillStyle = '#dc2626'; ctx.fillRect(screenX - size*0.35, horizon, size*0.7, size*0.45);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('BOMB', screenX - 16, horizon + 16);
-      } else if (sp.type === 5) {
-        ctx.fillStyle = 'rgba(255,0,0,0.8)'; ctx.fillRect(screenX - size*0.4, horizon + size*0.2, size*0.8, 3);
-      } else if (sp.type === 'ENEMY') {
-        ctx.fillStyle = '#ef4444'; ctx.fillRect(screenX - size*0.22, horizon - size*0.35, size*0.44, size*0.8);
-        ctx.fillStyle = '#fecaca'; ctx.fillRect(screenX - size*0.12, horizon - size*0.52, size*0.24, size*0.18);
-      }
-    } else if (sp.type === 'ENEMY' && sp.spotted && pingTimer > 0) {
-      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
-      ctx.strokeRect(screenX - 10, horizon - 20, 20, 20);
-    }
-  });
-
-  if (smokePos && Math.hypot(camX - smokePos.x, camY - smokePos.y) < 2.2) {
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.85)'; ctx.fillRect(0, 0, w, h);
-  }
-
-  if (phase === 'ACTION') {
-    const gx = isADS ? w / 2 - 18 : w * 0.68;
-    const gy = (isADS ? h * 0.64 : h * 0.72) + recoilKick;
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(gx, gy, 36, h - gy);
-    ctx.fillStyle = '#475569'; ctx.fillRect(gx + 10, gy - 18, 16, 22);
-  }
-
-  const ms = 7;
-  for (let r = 0; r < MAP.length; r++) {
-    for (let c = 0; c < MAP[0].length; c++) {
-      const t = MAP[r][c];
-      ctx.fillStyle = t === 1 ? '#64748b' : t === 2 ? '#d97706' : t === 3 ? '#38bdf8' : t === 4 ? '#ef4444' : '#0f172a';
-      ctx.fillRect(16 + c * ms, 82 + r * ms, ms - 1, ms - 1);
-    }
-  }
-  ctx.fillStyle = '#22c55e';
-  ctx.fillRect(16 + actor.x * ms - 2, 82 + actor.y * ms - 2, 4, 4);
-}
-
-requestAnimationFrame(loop);
-</script>
+  <!-- THREE.JS & GAME MODULES -->
+  <script src="https://cloudflare.com"></script>
+  <script src="maps.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
