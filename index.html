@@ -9,6 +9,13 @@
     body { overflow: hidden; background: #0a0c10; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #e2e8f0; }
     canvas { display: block; width: 100vw; height: 100vh; }
 
+    #debug-box {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 9999;
+      background: #7f1d1d; color: #fecaca; border: 2px solid #ef4444;
+      padding: 10px 14px; border-radius: 6px; font-family: monospace; font-size: 13px;
+      display: none;
+    }
+
     #menu {
       position: fixed; inset: 0; background: rgba(10, 12, 16, 0.94);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -19,7 +26,7 @@
       padding: 28px; width: 100%; max-width: 780px; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
     }
     h1 { font-size: 28px; letter-spacing: 3px; text-transform: uppercase; color: #f8fafc; margin-bottom: 6px; }
-    .subtitle { color: #38bdf8; font-size: 13px; margin-bottom: 24px; letter-spacing: 1px; font-weight: 600; }
+    .subtitle { color: #22c55e; font-size: 13px; margin-bottom: 24px; letter-spacing: 1px; font-weight: 700; }
 
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
     .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; margin-bottom: 8px; font-weight: 700; }
@@ -75,13 +82,14 @@
 </head>
 <body>
 
+  <div id="debug-box"></div>
   <canvas id="gameCanvas"></canvas>
 
   <!-- DEPLOYMENT MENU -->
   <div id="menu">
     <div class="panel">
       <h1>Tactical Breach 3D</h1>
-      <div class="subtitle">MULTI-FLOOR CQB // 1F + 2F + STAIRS + HATCHES // ZERO EXTERNAL DEPENDENCIES</div>
+      <div class="subtitle" id="engine-status">LOADING SCRIPT...</div>
 
       <div class="grid">
         <div>
@@ -156,6 +164,18 @@
     </div>
   </div>
 
+  <!-- ERROR CATCHER -->
+  <script>
+    window.onerror = function(msg, src, line, col) {
+      const box = document.getElementById("debug-box");
+      box.style.display = "block";
+      box.textContent = "JS ERROR: " + msg + " (Line " + line + ", Col " + col + ")";
+      const st = document.getElementById("engine-status");
+      if (st) { st.style.color = "#ef4444"; st.textContent = "ENGINE ERROR — SEE RED BANNER ABOVE"; }
+    };
+  </script>
+
+  <!-- GAME ENGINE -->
   <script>
     const cfg = { side: "attacker", map: "oregon", primary: "R4-C", secondary: "P226" };
 
@@ -173,7 +193,6 @@
       "SMG-11": { name: "SMG-11", dmg: 32, rpm: 1100,mag: 16, res: 80,  auto: true,  spread: 0.035, pellets: 1 }
     };
 
-    // 16x16 Multi-Floor Grid Maps (1 = Wall, 2 = Soft Breachable Wall, 3 = Stairs 1F<->2F, 4 = Ceiling Hatch)
     const MAPS = {
       oregon: {
         name: "OREGON",
@@ -206,30 +225,30 @@
           "1111111111111111"
         ],
         atkStart: { x: 6.5, z: 11.2, floor: 1 },
-        defStart: { x: 3.5, z: 2.5, floor: 2 }
-      },
-      house: {
-        name: "HOUSE",
-        grid1F: [
-          "1111111111111111",
-          "1000000100000001",
-          "1000000200000001",
-          "1001100100110001",
-          "1000000000000001",
-          "1000000300004001",
-          "1112111001112111",
-          "1000000000000001",
-          "1000000000000001",
-          "1000000000000001",
-          "1111110011111111",
-          "0000000000000000"
-        ],
-        grid2F: [
-          "1111111111111111",
-          "1000000100000001",
-          "1000000200000001",
-          "1000000100000001",
-          "1112111001112111",
+defStart: { x: 3.5, z: 2.5, floor: 2 }
+},
+house: {
+name: "HOUSE",
+grid1F: [
+"1111111111111111",
+"1000000100000001",
+"1000000200000001",
+"1001100100110001",
+"1000000000000001",
+"1000000300004001",
+"1112111001112111",
+"1000000000000001",
+"1000000000000001",
+"1000000000000001",
+"1111110011111111",
+"0000000000000000"
+],
+grid2F: [
+"1111111111111111",
+"1000000100000001",
+"1000000200000001",
+"1000000100000001",
+"1112111001112111",
 "1000000300004001",
 "1000000000000001",
 "1000000000000001",
@@ -277,11 +296,14 @@ defStart: { x: 11.5, z: 2.5, floor: 2 }
 };
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
-let grid1 = [], grid2 = [], enemies = [], keys = {};
+let grid1 = new Array();
+let grid2 = new Array();
+let enemies = new Array();
+let keys = {};
 let state = {
 active: false, x: 6.5, z: 11.2, floor: 1, angle: -Math.PI / 2,
-hp: 100, ads: false, crouch: false, slot: 0, weapons: [],
-gadgets: 2, lastShot: 0, reloading: false, muzzleFlash: 0, interactCooldown: 0
+hp: 100, ads: false, crouch: false, slot: 0, weapons: new Array(),
+gadgets: 2, lastShot: 0, reloading: false, muzzleFlash: 0
 };
 function resize() {
 canvas.width = window.innerWidth;
@@ -306,7 +328,6 @@ state.weapons = [
 { ...WEAPONS[cfg.primary], ammo: WEAPONS[cfg.primary].mag, curRes: WEAPONS[cfg.primary].res },
 { ...WEAPONS[cfg.secondary], ammo: WEAPONS[cfg.secondary].mag, curRes: WEAPONS[cfg.secondary].res }
 ];
-// Spawn 5 hostiles across 1F and 2F
 enemies = cfg.side === "attacker" ? [
 { x: 3.5, z: 7.5, floor: 1, hp: 100, alive: true, cd: 1.2, dir: 1 },
 { x: 11.5, z: 7.5, floor: 1, hp: 100, alive: true, cd: 1.5, dir: -1 },
@@ -326,11 +347,6 @@ document.getElementById("hud").style.display = "block";
 updateHUD();
 if (canvas.requestPointerLock) canvas.requestPointerLock();
 }
-document.addEventListener("pointerlockchange", () => {
-if (document.pointerLockElement !== canvas && state.active) {
-// Allow ESC to pause/return to menu
-}
-});
 document.addEventListener("mousemove", e => {
 if (!state.active || document.pointerLockElement !== canvas) return;
 state.angle += e.movementX * (state.ads ? 0.0014 : 0.0025);
@@ -369,7 +385,7 @@ function activeGrid() { return state.floor === 1 ? grid1 : grid2; }
 function cellAt(x, z, fl = state.floor) {
 const g = fl === 1 ? grid1 : grid2;
 const gx = Math.floor(x), gz = Math.floor(z);
-if (gz < 0 || gz >= g.length || gx < 0 || gx >= g[0].length) return 1;
+if (gz < 0 || gz >= g.length || gx < 0 || gx >= g.length) return 1;
 return g[gz][gx];
 }
 function reloadWeapon() {
@@ -394,11 +410,9 @@ w.ammo--;
 state.lastShot = now;
 state.muzzleFlash = 0.08;
 updateHUD();
-// Check hit against hostiles on same floor
 enemies.forEach(en => {
 if (!en.alive || en.floor !== state.floor) return;
 const dx = en.x - state.x, dz = en.z - state.z;
-const dist = Math.hypot(dx, dz);
 let diff = Math.atan2(dz, dx) - state.angle;
 while (diff > Math.PI) diff -= Math.PI * 2;
 while (diff < -Math.PI) diff += Math.PI * 2;
@@ -428,9 +442,9 @@ const g = activeGrid();
 if (!g[tz] || g[tz][tx] === undefined) return;
 const cell = g[tz][tx];
 if (cfg.side === "attacker" && cell === 2) {
-g[tz][tx] = 0; // Breached soft wall!
+g[tz][tx] = 0;
 } else if (cfg.side === "defender" && cell === 2 && state.gadgets > 0) {
-g[tz][tx] = 5; // Reinforced steel wall!
+g[tz][tx] = 5;
 state.gadgets--;
 updateHUD();
 }
@@ -490,7 +504,6 @@ const pad = 0.25;
 const isWalkable = c => c === 0 || c === 3 || c === 4;
 if (isWalkable(cellAt(state.x + mx + Math.sign(mx) * pad, state.z))) state.x += mx;
 if (isWalkable(cellAt(state.x, state.z + mz + Math.sign(mz) * pad))) state.z += mz;
-// Contextual prompt
 const front = cellAt(state.x + Math.cos(state.angle) * 1.1, state.z + Math.sin(state.angle) * 1.1);
 const here = cellAt(state.x, state.z);
 const prompt = document.getElementById("prompt");
@@ -510,7 +523,6 @@ prompt.textContent = "[E] DROP THROUGH HATCH TO 1F";
 prompt.style.display = "none";
 }
 document.getElementById("crosshair").className = state.ads ? "ads" : "";
-// Update AI
 let aliveCount = 0;
 enemies.forEach(en => {
 if (!en.alive) return;
@@ -548,7 +560,6 @@ render3D();
 }
 function render3D() {
 const W = canvas.width, H = canvas.height;
-// Ceiling & Floor
 ctx.fillStyle = state.floor === 2 ? "#0f172a" : "#1e293b";
 ctx.fillRect(0, 0, W, H / 2);
 ctx.fillStyle = state.floor === 2 ? "#334155" : "#27272a";
@@ -579,14 +590,13 @@ const wallH = Math.min(H * 2, H / perpDist);
 const crouchOffset = state.crouch ? -45 : 0;
 const top = (H - wallH) / 2 + crouchOffset;
 let color = "#475569";
-if (hitType === 1) color = side ? "#334155" : "#475569"; // Concrete
-if (hitType === 2) color = side ? "#78350f" : "#92400e"; // Soft Wood Breach Wall
-if (hitType === 5) color = side ? "#1e293b" : "#64748b"; // Reinforced Steel
+if (hitType === 1) color = side ? "#334155" : "#475569";
+if (hitType === 2) color = side ? "#78350f" : "#92400e";
+if (hitType === 5) color = side ? "#1e293b" : "#64748b";
 ctx.fillStyle = color;
 ctx.fillRect(i * stripW, top, stripW + 1, wallH);
 }
 }
-// Render Hostiles on current floor
 enemies.forEach(en => {
 if (!en.alive || en.floor !== state.floor) return;
 const dx = en.x - state.x, dz = en.z - state.z;
@@ -601,16 +611,13 @@ const sprW = sprH * 0.45;
 const rayIdx = Math.floor(screenX / stripW);
 if (rayIdx >= 0 && rayIdx < numRays && dist < zBuf[rayIdx]) {
 const top = (H - sprH) / 2 + (state.crouch ? -45 : 0);
-// Body
 ctx.fillStyle = cfg.side === "attacker" ? "#0284c7" : "#ea580c";
 ctx.fillRect(screenX - sprW / 2, top + sprH * 0.25, sprW, sprH * 0.75);
-// Head
 ctx.fillStyle = "#f8fafc";
 ctx.fillRect(screenX - sprW * 0.28, top, sprW * 0.56, sprH * 0.23);
 }
 }
 });
-// Weapon Viewmodel
 const gunX = state.ads ? W / 2 - 22 : W * 0.68;
 const gunY = state.ads ? H * 0.62 : H * 0.68;
 ctx.fillStyle = "#0f172a";
@@ -624,8 +631,8 @@ ctx.arc(gunX + 22, gunY - 16, 26, 0, Math.PI * 2);
 ctx.fill();
 }
 }
+document.getElementById("engine-status").textContent = "SYSTEMS ONLINE // READY TO DEPLOY";
 requestAnimationFrame(loop);
-  </script>
+</script>
 </body>
 </html>
-
