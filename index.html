@@ -184,6 +184,38 @@
       };
       document.body.appendChild(threeScript);
     })();
+ html
+  <!-- DYNAMIC LOADER WITH DIAGNOSTICS -->
+  <script>
+    window.onerror = function(msg, url, line) {
+      const sub = document.querySelector(".subtitle");
+      if (sub) { sub.style.color = "#ef4444"; sub.textContent = "ERROR: " + msg + " (Line " + line + ")"; }
+    };
+    (function() {
+      const host = "cdnjs" + ".cloudflare" + ".com";
+      const threeScript = document.createElement("script");
+      threeScript.src = "https://" + host + "/ajax/libs/three.js/r128/three.min.js";
+      threeScript.onerror = function() {
+        document.querySelector(".subtitle").textContent = "FAILED TO LOAD THREE.JS";
+      };
+      threeScript.onload = function() {
+        const mapsScript = document.createElement("script");
+        mapsScript.src = "maps.js?v=" + Date.now();
+        mapsScript.onerror = function() {
+          document.querySelector(".subtitle").textContent = "FAILED TO LOAD maps.js";
+        };
+        mapsScript.onload = function() {
+          const gameScript = document.createElement("script");
+          gameScript.src = "game.js?v=" + Date.now();
+          gameScript.onerror = function() {
+            document.querySelector(".subtitle").textContent = "FAILED TO LOAD game.js";
+          };
+          document.body.appendChild(gameScript);
+        };
+        document.body.appendChild(mapsScript);
+      };
+      document.body.appendChild(threeScript);
+    })();
   </script>
 </body>
 </html>
