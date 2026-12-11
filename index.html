@@ -169,8 +169,9 @@
   <!-- DYNAMIC LOADER FOR THREE.JS + MAPS + GAME -->
   <script>
     (function() {
+      const host = "cdnjs" + ".cloudflare" + ".com";
       const threeScript = document.createElement("script");
-      threeScript.src = ["https:/", "https://cloudflare.com", "ajax", "libs", "three.js", "r128", "three.min.js"].join("/");
+      threeScript.src = "https://" + host + "/ajax/libs/three.js/r128/three.min.js";
       threeScript.onload = function() {
         const mapsScript = document.createElement("script");
         mapsScript.src = "maps.js";
