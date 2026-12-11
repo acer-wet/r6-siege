@@ -9,10 +9,13 @@ const WEAPONS = {
 };
 
 let config = { side: "attacker", map: "oregon", primary: "R4-C", secondary: "P226" };
+let config = { side: "attacker", map: "oregon", primary: "R4-C", secondary: "P226" };
 let scene, camera, renderer, clock;
 let colliders = [], breachMeshes = [], enemies = [], particles = [];
+
+// <-- UPDATED: Use null here so buttons work even before Three.js finishes loading
 let player = {
-  pos: new THREE.Vector3(), vel: new THREE.Vector3(),
+  pos: null, vel: null,
   yaw: 0, pitch: 0, hp: 100, onGround: false, crouching: false, ads: false,
   slot: 0, weapons: [], lastShot: 0, reloading: false, gadgets: 2, alive: false
 };
@@ -49,8 +52,12 @@ function initEngine() {
   scene.background = new THREE.Color(0x0f172a);
   scene.fog = new THREE.Fog(0x0f172a, 18, 65);
 
+  // <-- UPDATED: Initialize player position & velocity vectors here
+  player.pos = new THREE.Vector3();
+  player.vel = new THREE.Vector3();
+
   camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 150);
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   document.body.appendChild(renderer.domElement);
