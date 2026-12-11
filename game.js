@@ -10,7 +10,7 @@ const WEAPONS = {
 
 let config = { side: "attacker", map: "oregon", primary: "R4-C", secondary: "P226" };
 let scene, camera, renderer, clock;
-let colliders = [], breachMeshes = [], enemies = [], bullets = [], particles = [];
+let colliders = [], breachMeshes = [], enemies = [], particles = [];
 let player = {
   pos: new THREE.Vector3(), vel: new THREE.Vector3(),
   yaw: 0, pitch: 0, hp: 100, onGround: false, crouching: false, ads: false,
@@ -95,7 +95,6 @@ function buildMap(mapKey) {
 
   const data = MAPS[mapKey];
 
-  // Solid Walls & Floors
   data.solids.forEach(([x, y, z, w, h, d, color]) => {
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(w, h, d),
@@ -108,7 +107,6 @@ function buildMap(mapKey) {
     colliders.push({ mesh, minX: x - w/2, maxX: x + w/2, minY: y - h/2, maxY: y + h/2, minZ: z - d/2, maxZ: z + d/2 });
   });
 
-  // Staircases (walkable steps between 1F and 2F)
   data.stairs.forEach(st => {
     const stepDepth = Math.abs(st.zEnd - st.zStart) / st.steps;
     const stepHeight = (st.yEnd - st.yStart) / st.steps;
@@ -127,7 +125,6 @@ function buildMap(mapKey) {
     }
   });
 
-  // Breachable / Reinforceable Walls & Hatches
   data.breachables.forEach(b => {
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(b.w, b.h, b.d),
@@ -140,7 +137,6 @@ function buildMap(mapKey) {
     breachMeshes.push({ ...b, mesh, col, intact: true, reinforced: false, hp: 120 });
   });
 
-  // Spawn Enemy Bots
   const enemySide = config.side === "attacker" ? "defender" : "attacker";
   const spawns = data.aiSpawns[enemySide];
   spawns.forEach((sp, idx) => spawnEnemy(sp, enemySide, idx));
@@ -252,12 +248,14 @@ function interactBreach() {
   } else if (config.side === "defender" && !target.reinforced && player.gadgets > 0) {
     target.reinforced = true;
     target.hp = 9999;
-ayer.gadgets--;
-updateHUD();
+    target.mesh.material.color.setHex(0x64748b);
+    player.gadgets--;
+    updateHUD();
+  }
 }
-}
+
 function useGadget() {
-if (player.gadgets <= 0) return;
+  if (player.gadgets <= 0) return;
 if (config.side === "attacker") {
 const target = getLookedBreachable();
 if (target) {
@@ -266,7 +264,6 @@ player.gadgets--;
 updateHUD();
 }
 } else {
-// Defender Stim / Armor Plate heal
 player.hp = Math.min(125, player.hp + 35);
 player.gadgets--;
 updateHUD();
@@ -314,7 +311,6 @@ const ray = new THREE.Raycaster(camera.position, dir, 0.1, 90);
 let closestDist = 90;
 let hitEnemy = null;
 let isHeadshot = false;
-// Check walls
 const wallHits = ray.intersectObjects(colliders.map(c => c.mesh));
 if (wallHits.length > 0) {
 closestDist = wallHits[0].distance;
@@ -325,7 +321,6 @@ bHit.hp -= w.dmg;
 if (bHit.hp <= 0) destroyBreachable(bHit);
 }
 }
-// Check enemies
 enemies.forEach(en => {
 if (!en.alive) return;
 const headHit = ray.intersectObject(en.head);
@@ -373,13 +368,11 @@ player.vel.y = 6.2;
 player.onGround = false;
 }
 player.vel.y -= 18 * dt;
-// Move X & Z with step-up support for stairs
 const r = 0.38;
 player.pos.x += player.vel.x * dt;
 resolveHorizontal(r, eyeHeight);
 player.pos.z += player.vel.z * dt;
 resolveHorizontal(r, eyeHeight);
-// Move Y
 player.pos.y += player.vel.y * dt;
 player.onGround = false;
 const feetY = player.pos.y - eyeHeight;
@@ -395,7 +388,6 @@ player.vel.y = 0;
 }
 }
 }
-// Camera & ADS Smoothness
 camera.position.copy(player.pos);
 camera.rotation.order = "YXZ";
 camera.rotation.y = player.yaw;
@@ -411,7 +403,6 @@ gunGroup.position.y += (targetGunY - gunGroup.position.y) * 15 * dt;
 gunGroup.position.z += (targetGunZ - gunGroup.position.z) * 15 * dt;
 document.getElementById("crosshair").className = player.ads ? "ads" : "";
 document.getElementById("hud-floor").textContent = player.pos.y > 3.8 ? "FLOOR: 2F" : "FLOOR: 1F";
-// Breach Prompt
 const b = getLookedBreachable();
 const prompt = document.getElementById("prompt");
 if (b) {
@@ -430,7 +421,6 @@ const feetY = player.pos.y - eyeHeight;
 for (const c of colliders) {
 if (player.pos.x + r > c.minX && player.pos.x - r < c.maxX && player.pos.z + r > c.minZ && player.pos.z - r < c.maxZ) {
 if (player.pos.y > c.minY + 0.1 && feetY < c.maxY - 0.05) {
-// Auto step-up for stairs (height <= 0.45)
 if (c.maxY - feetY <= 0.45) {
 player.pos.y = c.maxY + eyeHeight;
 player.onGround = true;
@@ -455,11 +445,9 @@ let aliveCount = 0;
 enemies.forEach(en => {
 if (!en.alive) return;
 aliveCount++;
-// Subtle tactical strafe
 en.group.position.x += en.patrolDir * 1.1 * dt;
 if (Math.abs(en.group.position.x) > 12) en.patrolDir *= -1;
 en.group.lookAt(player.pos.x, en.group.position.y, player.pos.z);
-// Line-of-Sight Check
 const eyePos = en.group.position.clone().add(new THREE.Vector3(0, 1.5, 0));
 const toPlayer = player.pos.clone().sub(eyePos);
 const dist = toPlayer.length();
